@@ -1749,8 +1749,7 @@
 
         function getVolumeLimit() {
             const track = getCurrentTrack();
-            const mobileMode = document.body.classList.contains('mobile-mode');
-            return !mobileMode && volumeUnlocked && track && track.platform === 'local' ? 200 : 100;
+            return volumeUnlocked && track && track.platform === 'local' ? 200 : 100;
         }
 
         function handleVolumeChange(val) {
@@ -1773,17 +1772,25 @@
             }
             volume = num;
             isMuted = num === 0;
-            if (num > 100 && !document.body.classList.contains('mobile-mode')) {
-                ensureLocalAudioBoost(getActiveLocalMediaElement()).catch(() => {});
+            if (num > 100) {
+                const mediaElement = getActiveLocalMediaElement(currentTrack);
+                ensureLocalAudioBoost(mediaElement).then((boostReady) => {
+                    // Não exibe um volume acima de 100% quando o navegador não oferece ganho Web Audio.
+                    if (!boostReady && volume > 100 && getActiveLocalMediaElement() === mediaElement) {
+                        volume = 100;
+                        syncAudioVolume();
+                        showToast('Este navegador não conseguiu ativar o boost de áudio. O volume foi limitado a 100%.', 'warn');
+                    }
+                }).catch(() => {});
             }
             syncAudioVolume();
         }
 
         async function ensureLocalAudioBoost(mediaElement = getActiveLocalMediaElement()) {
             try {
-                // Em celulares, mantém o áudio em HTMLMediaElement nativo: isso evita
-                // depender de um AudioContext para o áudio continuar em segundo plano.
-                if (!mediaElement || document.body.classList.contains('mobile-mode') || !volumeUnlocked || volume <= 100) return false;
+                // O áudio permanece nativo até 100%. Acima disso, Web Audio aplica o ganho extra
+                // tanto no modo PC quanto no celular, sem alterar a rota de reprodução antes do boost.
+                if (!mediaElement || !volumeUnlocked || volume <= 100) return false;
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return false;
                 if (!localAudioContext) localAudioContext = new AudioContextClass();
@@ -1840,14 +1847,12 @@
 
         function syncAudioVolume() {
             const track = getCurrentTrack();
-            const mobileMode = document.body.classList.contains('mobile-mode');
-            if (mobileMode && volume > 100) volume = 100;
-            const effectiveVol = isMuted ? 0 : Math.min(mobileMode ? 100 : 200, volume);
+            const effectiveVol = isMuted ? 0 : Math.min(200, volume);
             const activeLocalMedia = getActiveLocalMediaElement(track);
 
             if (activeLocalMedia) {
                 const graph = localAudioGraphs.get(activeLocalMedia);
-                if (graph && localAudioContext && !mobileMode) {
+                if (graph && localAudioContext) {
                     activeLocalMedia.volume = 1;
                     graph.gain.gain.setTargetAtTime(effectiveVol / 100, localAudioContext.currentTime, 0.02);
                 } else {
@@ -3513,6 +3518,11 @@
             if (document.hidden) {
                 wasPlayingBeforePageHidden = !!(track && track.platform === 'local' && !track.isVideoFile && media && !media.paused);
                 return; // Não pausar mídia ao minimizar ou trocar de aplicativo.
+            }
+            // Alguns navegadores móveis suspendem o AudioContext ao deixar a página em segundo plano.
+            // Ao voltar, tenta reativar o ganho extra antes de continuar a reprodução local.
+            if (track && track.platform === 'local' && media && volumeUnlocked && volume > 100) {
+                ensureLocalAudioBoost(media).catch(() => {});
             }
             if (wasPlayingBeforePageHidden && track && track.platform === 'local' && !track.isVideoFile && media && media.paused) {
                 media.play().then(() => {
