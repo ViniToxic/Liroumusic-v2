@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>LirouMusic — Pearlescent Media Hub</title>
+    <title>LirouMusic V2 — Pearlescent Media Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -366,9 +366,137 @@
                 0 0 26px rgba(var(--pearl-r), var(--pearl-g), var(--pearl-b), 0.45);
             animation: hudLineFlow 1.8s linear infinite;
         }
+
+        /* ================= LIRouMUSIC V2: PLAYLISTS, BOAS-VINDAS E MOBILE ================= */
+        .playlist-nav-active {
+            background: rgba(var(--pearl-r), var(--pearl-g), var(--pearl-b), .25) !important;
+            color: #fff !important;
+            border-color: rgba(var(--pearl-r), var(--pearl-g), var(--pearl-b), .55) !important;
+            box-shadow: 0 0 16px rgba(var(--pearl-r), var(--pearl-g), var(--pearl-b), .16);
+        }
+        .track-dragging { opacity: .42; transform: scale(.99); }
+        .track-drop-target { outline: 1px dashed var(--pearl); outline-offset: 2px; }
+        .welcome-overlay {
+            position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+            padding: 22px; background: radial-gradient(circle at 50% 35%, rgba(var(--pearl-r),var(--pearl-g),var(--pearl-b),.22), transparent 42%), rgba(5,4,9,.97);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+        }
+        .welcome-overlay.hidden { display: none !important; }
+        .welcome-card { width: min(680px, 100%); text-align: center; padding: clamp(26px,5vw,52px); border-radius: 32px; }
+        .welcome-logo { width: 76px; height: 76px; margin: 0 auto 22px; animation: welcomeFloat 2.4s ease-in-out infinite; }
+        .welcome-title { font-size: clamp(2.2rem, 7vw, 4.3rem); line-height: 1.02; font-weight: 800; letter-spacing: -.055em; }
+        .welcome-intro { animation: welcomeEnter .8s cubic-bezier(.2,.8,.2,1) both; }
+        .welcome-choice { animation: welcomeEnter .55s ease both; }
+        .welcome-device-option {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: .25rem;
+            width: 100%;
+            min-height: 108px;
+            box-sizing: border-box;
+            padding: 1.1rem;
+            text-align: left;
+            transform: translateY(0) scale(1);
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+            will-change: transform;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .welcome-device-option:hover {
+                transform: translateY(-4px) scale(1.015);
+                border-color: rgba(var(--pearl-r),var(--pearl-g),var(--pearl-b),.82) !important;
+                box-shadow: 0 12px 32px rgba(var(--pearl-r),var(--pearl-g),var(--pearl-b),.18);
+                background-color: rgba(var(--pearl-r),var(--pearl-g),var(--pearl-b),.10);
+            }
+        }
+        .welcome-device-option:active { transform: translateY(0) scale(.975); }
+        .welcome-device-option:focus-visible { outline: 2px solid var(--pearl); outline-offset: 3px; }
+        @keyframes welcomeEnter { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes welcomeFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+        #mobileTopActions, #mobileUtilityMenu { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .welcome-intro, .welcome-choice, .welcome-logo { animation: none !important; }
+            *, *::before, *::after { scroll-behavior: auto !important; }
+        }
+        body.mobile-mode { min-height: 100dvh; }
+        body.mobile-mode header { padding: 9px 12px !important; }
+        body.mobile-mode header > div { gap: 8px !important; }
+        body.mobile-mode header .logo-triangle-box { width: 36px; height: 36px; border-radius: 10px; }
+        body.mobile-mode header .logo-triangle-box svg { width: 20px; height: 20px; }
+        body.mobile-mode header h1 { font-size: 17px; }
+        body.mobile-mode header .uppercase { font-size: 8px; }
+        body.mobile-mode #desktopHeaderActions { display: none !important; }
+        body.mobile-mode #mobileTopActions { display: flex !important; }
+        body.mobile-mode #mobileUtilityMenu {
+            display: flex; position: absolute; top: calc(100% + 8px); right: 10px; width: min(250px, calc(100vw - 20px));
+            flex-direction: column; gap: 5px; padding: 9px; border-radius: 18px;
+        }
+        body.mobile-mode #mobileUtilityMenu.hidden { display: none !important; }
+        body.mobile-mode main { padding: 12px 10px 148px !important; gap: 12px !important; }
+        body.mobile-mode main > section { padding: 13px !important; border-radius: 20px !important; gap: 12px !important; }
+        body.mobile-mode #stageViewport { min-height: 190px !important; aspect-ratio: 16 / 10; }
+        body.mobile-mode #libraryList { max-height: min(48vh, 430px) !important; padding-right: 0 !important; }
+        body.mobile-mode #libraryList .hud-card { padding: 9px !important; gap: 7px !important; }
+        body.mobile-mode #libraryList img { width: 40px !important; height: 40px !important; }
+        body.mobile-mode #libraryList .track-reorder-controls button { min-width: 28px; min-height: 30px; }
+        body.mobile-mode footer { padding: 7px 9px calc(7px + env(safe-area-inset-bottom)) !important; }
+        body.mobile-mode footer > div {
+            display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) !important; gap: 5px 8px !important;
+        }
+        body.mobile-mode footer > div > div:first-child { grid-column: 1; grid-row: 2; gap: 5px !important; }
+        body.mobile-mode footer > div > div:nth-child(2) { grid-column: 2; grid-row: 2; gap: 4px !important; }
+        body.mobile-mode footer > div > div:nth-child(3) { grid-column: 1 / -1; grid-row: 1; justify-content: flex-start !important; gap: 8px !important; }
+        body.mobile-mode #downloadSitesHud, body.mobile-mode #themeSettingsBtn { display: none !important; }
+        body.mobile-mode #hudThumb { width: 34px; height: 34px; }
+        body.mobile-mode #hudTitle { font-size: 11px; }
+        body.mobile-mode #hudSub { font-size: 9px; }
+        body.mobile-mode footer .max-w-7xl { max-width: 100%; }
+        body.mobile-mode #shuffleBtn { font-size: 9px; padding: 4px 6px; }
+        body.mobile-mode footer button[title="Anterior"], body.mobile-mode footer button[title="Próxima"] { padding: 3px !important; }
+        body.mobile-mode #playPauseBtn { width: 34px; height: 34px; }
+        body.mobile-mode #seekSlider { min-width: 0; }
+        body.mobile-mode #timeCurrent, body.mobile-mode #timeTotal { font-size: 9px; width: 31px; }
+        body.mobile-mode #embedControlNotice { display: none !important; }
+        body.mobile-mode #themePopover { left: 10px !important; right: 10px !important; bottom: 112px !important; width: auto !important; max-height: 68vh !important; }
+        body.mobile-mode .welcome-card { padding: 24px 16px; }
+        @media (max-width: 370px) {
+            body.mobile-mode footer > div { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr) !important; }
+            body.mobile-mode #volumeTrackContainer { width: 84px !important; }
+            body.mobile-mode #shuffleBtn { max-width: 54px; overflow: hidden; }
+            body.mobile-mode #timeCurrent, body.mobile-mode #timeTotal { display: none; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased relative">
+
+    <!-- EXPERIÊNCIA DE BOAS-VINDAS E ESCOLHA DE DISPOSITIVO -->
+    <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+        <div class="welcome-card hud-panel">
+            <div id="welcomeIntro" class="welcome-intro">
+                <div class="welcome-logo logo-triangle-box rounded-2xl flex items-center justify-center">
+                    <svg class="w-10 h-10 text-white" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><polygon points="50,12 83,68 62,68 40,30"/><polygon points="36,36 46,54 27,86 7,86"/><polygon points="44,72 86,72 93,86 35,86"/></svg>
+                </div>
+                <p class="text-xs uppercase tracking-[.35em] text-purple-200/65 font-bold mb-3">Pearlescent Media Hub</p>
+                <h1 id="welcomeTitle" class="welcome-title font-display text-pearl">Bem-vindo ao<br>LirouMusic</h1>
+                <p class="text-sm sm:text-base text-purple-100/65 mt-5">Sua música. Sua biblioteca. Seu espaço.</p>
+                <div class="mt-8 flex justify-center"><span class="w-9 h-1 rounded-full dynamic-bar-fill"></span></div>
+            </div>
+            <div id="welcomeDevicePicker" class="hidden welcome-choice">
+                <p class="text-xs uppercase tracking-[.28em] text-purple-200/60 font-bold mb-3">Experiência de uso</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Onde você vai ouvir?</h2>
+                <p class="text-xs sm:text-sm text-purple-100/60 mt-2 mb-7">Escolha a interface ideal para este aparelho.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                    <button type="button" onclick="chooseDeviceMode('pc')" class="welcome-device-option hud-card rounded-2xl p-5 border border-purple-300/25 text-left">
+                        <span class="text-3xl">🖥️</span><span class="block text-base font-bold text-white mt-3">Versão PC</span><span class="block text-xs text-purple-100/55 mt-1">Interface completa, como você já conhece.</span>
+                    </button>
+                    <button type="button" onclick="chooseDeviceMode('mobile')" class="welcome-device-option hud-card rounded-2xl p-5 border border-purple-300/25 text-left">
+                        <span class="text-3xl">📱</span><span class="block text-base font-bold text-white mt-3">Versão Celular</span><span class="block text-xs text-purple-100/55 mt-1">Layout compacto e ferramentas extras no menu.</span>
+                    </button>
+                </div>
+                <p class="text-[10px] text-purple-200/40 mt-5">Você poderá atualizar a página para escolher novamente.</p>
+            </div>
+        </div>
+    </div>
 
     <!-- Camada Gráfica de Luz Neon em Ondas (Reativa ao Play) -->
     <div id="neonWaveStage" aria-hidden="true">
@@ -381,7 +509,7 @@
     <div id="toast-box" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
     <!-- HEADER HUD SUPERIOR -->
-    <header class="sticky top-0 z-30 hud-panel border-b px-4 sm:px-6 py-3.5">
+    <header class="sticky top-0 z-30 hud-panel border-b px-4 sm:px-6 py-3.5 relative">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <!-- Logo Triângulo Branco Robusto em Quadrado com Cor do Background -->
             <div class="flex items-center gap-3 shrink-0">
@@ -409,7 +537,7 @@
             </div>
 
             <!-- Botão Principal para Abrir o Modal HUD de Adicionar Música -->
-            <div class="flex items-center gap-2.5 flex-wrap">
+            <div id="desktopHeaderActions" class="flex items-center gap-2.5 flex-wrap">
                 <button type="button" onclick="openAddModal('youtube')"
                     class="btn-pearl px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -442,6 +570,19 @@
                     </svg>
                     <span>Contas</span>
                 </button>
+            </div>
+
+            <div id="mobileTopActions" class="items-center relative">
+                <button type="button" onclick="toggleMobileUtilityMenu()" aria-label="Abrir menu" class="w-10 h-10 rounded-xl bg-white/5 border border-purple-300/25 text-white text-xl font-bold">⋯</button>
+                <div id="mobileUtilityMenu" class="hidden hud-panel border border-purple-300/30 shadow-2xl">
+                    <button type="button" onclick="openAddModal('youtube'); toggleMobileUtilityMenu(false)" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">＋ Adicionar música</button>
+                    <button type="button" onclick="toggleModal('accountsModal', true); toggleMobileUtilityMenu(false)" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">Contas</button>
+                    <button type="button" onclick="toggleThemePopover(true); toggleMobileUtilityMenu(false)" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">Aparência e cores</button>
+                    <button type="button" onclick="exportProfile(); toggleMobileUtilityMenu(false)" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">Exportar perfil</button>
+                    <label class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20 cursor-pointer">Importar perfil<input type="file" accept=".json,application/json" class="hidden" onchange="importProfile(this); toggleMobileUtilityMenu(false)"></label>
+                    <a href="https://pt1.savefrom.net/8bb/" target="_blank" rel="noopener noreferrer" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">YouTube Downloader ↗</a>
+                    <a href="https://ssstik.io/pt" target="_blank" rel="noopener noreferrer" class="text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-white hover:bg-purple-500/20">TikTok Downloader ↗</a>
+                </div>
             </div>
         </div>
     </header>
@@ -477,8 +618,9 @@
                 <div id="embedStageWrapper" class="hidden absolute inset-0 w-full h-full z-30 bg-[#0b0b12] flex items-center justify-center p-2"></div>
 
                 <!-- Camada Vídeo/Áudio Local -->
-                <video id="localMediaPlayer" playsinline controlsList="nodownload"
+                <video id="localMediaPlayer" playsinline webkit-playsinline controlsList="nodownload" preload="metadata"
                     class="hidden absolute inset-0 w-full h-full object-contain bg-black z-30"></video>
+                <audio id="localAudioPlayer" class="hidden" preload="auto"></audio>
 
                 <!-- Camada de Capa Perolada (z-20 em modo Capa; oculta em modo Vídeo) -->
                 <div id="coverStageWrapper" class="absolute inset-0 w-full h-full z-20 flex items-center justify-center bg-[#0b0a12] transition-opacity duration-300">
@@ -533,10 +675,10 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-purple-300/15">
                 <div>
                     <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
-                        <span>Biblioteca</span>
+                        <span id="libraryHeading">Biblioteca</span>
                         <span id="trackCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/25">0</span>
                     </h3>
-                    <p class="text-xs text-purple-200/50">Salva localmente • Use Exportar Perfil para levar sua lista a outro PC</p>
+                    <p id="libraryDescription" class="text-xs text-purple-200/50">Salva localmente • Use Exportar Perfil para levar sua lista a outro PC</p>
                 </div>
 
                 <!-- Busca Rápida na Biblioteca -->
@@ -549,8 +691,20 @@
                 </div>
             </div>
 
+
+            <div id="libraryNavigation" class="flex items-center gap-2 flex-wrap">
+                <button id="navLibrary" type="button" onclick="setLibraryView('library')" class="playlist-nav-active px-3 py-2 rounded-xl text-xs font-bold border border-purple-300/25 bg-white/5 text-purple-100 transition">Biblioteca</button>
+                <button id="navPlaylists" type="button" onclick="setLibraryView('playlists')" class="px-3 py-2 rounded-xl text-xs font-bold border border-purple-300/25 bg-white/5 text-purple-100 transition">Playlist</button>
+                <button id="createPlaylistButton" type="button" onclick="openCreatePlaylistModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/15 border border-purple-300/25 text-purple-100 hover:bg-purple-500/25 transition">＋ Nova playlist</button>
+                <button id="backToPlaylistsButton" type="button" onclick="setLibraryView('playlists')" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-white/5 border border-purple-300/20 text-purple-100">← Todas as playlists</button>
+            </div>
+            <div id="playlistDetailHeader" class="hidden items-center justify-between gap-2 p-3 rounded-2xl bg-purple-500/10 border border-purple-300/20">
+                <div class="min-w-0"><p id="playlistDetailName" class="font-bold text-white text-sm truncate"></p><p id="playlistDetailCount" class="text-[10px] text-purple-200/60"></p></div>
+                <button type="button" onclick="openAssignTrackModal(currentTrackId)" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold dynamic-accent-badge border">Adicionar música atual</button>
+            </div>
+
             <!-- Filtros de Plataforma -->
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div id="platformFilters" class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-500/35 text-white border border-purple-400/40 cursor-pointer">Todas</button>
                 <button type="button" onclick="setFilter('youtube')" data-filter="youtube" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-purple-200/70 hover:text-white cursor-pointer">YouTube</button>
                 <button type="button" onclick="setFilter('spotify')" data-filter="spotify" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-purple-200/70 hover:text-white cursor-pointer">Spotify</button>
@@ -965,7 +1119,43 @@
     <!-- MENU DE CONTEXTO (CLIQUE DIREITO) -->
     <div id="contextMenu" class="hidden fixed z-50 w-52 hud-panel rounded-2xl p-1.5 border border-purple-300/30 shadow-2xl">
         <button type="button" onclick="openEditModal(contextTrackId)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-purple-500/25 cursor-pointer">Editar Nome ou Capa</button>
+        <button type="button" onclick="openAssignTrackModal(contextTrackId)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-purple-500/25 cursor-pointer">Adicionar a uma playlist…</button>
+        <button id="removeFromPlaylistContextBtn" type="button" onclick="removeTrackFromCurrentPlaylist(contextTrackId)" class="hidden w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-amber-200 hover:bg-amber-500/15 cursor-pointer">Remover desta playlist</button>
         <button type="button" onclick="deleteTrack(contextTrackId)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/20 cursor-pointer">Excluir Música</button>
+    </div>
+
+    <div id="playlistContextMenu" class="hidden fixed z-50 w-48 hud-panel rounded-2xl p-1.5 border border-purple-300/30 shadow-2xl">
+        <button type="button" onclick="renamePlaylist(contextPlaylistId)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-purple-500/25">Renomear playlist</button>
+        <button type="button" onclick="deletePlaylist(contextPlaylistId)" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/20">Excluir playlist</button>
+    </div>
+
+    <div id="playlistCreationContextMenu" class="hidden fixed z-50 w-48 hud-panel rounded-2xl p-1.5 border border-purple-300/30 shadow-2xl">
+        <button type="button" onclick="openCreatePlaylistModal()" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-purple-500/25">＋ Criar playlist</button>
+    </div>
+
+    <div id="createPlaylistModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="createPlaylistTitle">
+        <form onsubmit="savePlaylistFromModal(event)" class="hud-panel w-full max-w-sm rounded-3xl p-5 border border-purple-300/30">
+            <h3 id="createPlaylistTitle" class="font-display font-bold text-lg text-pearl mb-3">Nova playlist</h3>
+            <label for="playlistNameInput" class="block text-xs text-purple-200 mb-1.5">Nome da playlist</label>
+            <input id="playlistNameInput" maxlength="70" required placeholder="Minha playlist" class="w-full bg-black/60 border border-purple-300/25 rounded-xl px-3.5 py-3 text-sm text-white outline-none">
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" onclick="toggleModal('createPlaylistModal', false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-purple-200">Cancelar</button>
+                <button type="submit" class="btn-pearl px-5 py-2 rounded-xl text-xs font-bold text-white">Salvar playlist</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="assignPlaylistModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="assignPlaylistTitle">
+        <div class="hud-panel w-full max-w-sm rounded-3xl p-5 border border-purple-300/30">
+            <h3 id="assignPlaylistTitle" class="font-display font-bold text-lg text-pearl mb-3">Adicionar música à playlist</h3>
+            <p id="assignTrackName" class="text-xs text-purple-100/65 mb-3 truncate"></p>
+            <label for="assignPlaylistSelect" class="block text-xs text-purple-200 mb-1.5">Escolha uma playlist</label>
+            <select id="assignPlaylistSelect" class="w-full bg-black/60 border border-purple-300/25 rounded-xl px-3.5 py-3 text-sm text-white outline-none"></select>
+            <div class="flex justify-between gap-2 mt-4">
+                <button type="button" onclick="openCreatePlaylistModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 text-purple-100">＋ Nova</button>
+                <div class="flex gap-2"><button type="button" onclick="toggleModal('assignPlaylistModal', false)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 text-purple-200">Cancelar</button><button type="button" onclick="confirmAssignTrackToPlaylist()" class="btn-pearl px-4 py-2 rounded-xl text-xs font-bold text-white">Adicionar</button></div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL EDITAR NOME / CAPA -->
@@ -1034,7 +1224,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'liroumusic_state_v4';
+        const STORAGE_KEY = 'liroumusic_state_v5';
         const THEME_STORAGE_KEY = 'liroumusic_theme';
         let DEFAULT_ART = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNjAwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImJnIj48c3RvcCBzdG9wLWNvbG9yPSIjMjExODMzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNjBiIi8+PC9yYWRpYWxHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InBlYXJsIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjQyIiBzdG9wLWNvbG9yPSIjZDliZGZmIi8+PHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNiODdjZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9Imdsb3ciPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEzIiByZXN1bHQ9ImIiLz48ZmVNZXJnZT48ZmVNZXJnZU5vZGUgaW49ImIiLz48ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz48L2ZlTWVyZ2U+PC9maWx0ZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI2MDAiIGhlaWdodD0iNjAwIiByeD0iNzIiIGZpbGw9InVybCgjYmcpIi8+PHJlY3QgeD0iMzQiIHk9IjM0IiB3aWR0aD0iNTMyIiBoZWlnaHQ9IjUzMiIgcng9IjU4IiBmaWxsPSJub25lIiBzdHJva2U9IiNiODdjZmYiIHN0cm9rZS1vcGFjaXR5PSIuNTgiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTkwIiBmaWxsPSIjYjg3Y2ZmIiBvcGFjaXR5PSIuMDciLz48ZyBmaWxsPSJ1cmwoI3BlYXJsKSIgZmlsdGVyPSJ1cmwoI2dsb3cpIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTAgMTQ1KSBzY2FsZSgzKSI+PHBvbHlnb24gcG9pbnRzPSI1MCwxMiA4Myw2OCA2Miw2OCA0MCwzMCIvPjxwb2x5Z29uIHBvaW50cz0iMzYsMzYgNDYsNTQgMjcsODYgNyw4NiIvPjxwb2x5Z29uIHBvaW50cz0iNDQsNzIgODYsNzIgOTMsODYgMzUsODYiLz48L2c+PHRleHQgeD0iMzAwIiB5PSI0OTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNlYWRjZmYiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iNSI+TElST1VNVVNJQzwvdGV4dD48L3N2Zz4=';
         const LEGACY_DEFAULT_ART = DEFAULT_ART;
@@ -1050,6 +1240,14 @@
         let pearlHsv = { h: 267, s: 0.51, v: 1.0 };
 
         let tracks = [];
+        let playlists = [];
+        let activeLibraryView = 'library';
+        let currentPlaylistId = null;
+        let contextPlaylistId = null;
+        let editingPlaylistId = null;
+        let assigningTrackId = null;
+        let returnToAssignAfterCreate = false;
+        let draggedTrackId = null;
         let currentTrackId = null;
         let isPlaying = false;
         let isShuffle = false;
@@ -1085,7 +1283,15 @@
         let pendingYtAutoPlay = false;
 
         const localPlayer = document.getElementById('localMediaPlayer');
+        const localAudioPlayer = document.getElementById('localAudioPlayer');
+        const localAudioGraphs = new WeakMap();
+        let wasPlayingBeforePageHidden = false;
         const volumeSlider = document.getElementById('volume-slider');
+
+        function getActiveLocalMediaElement(track = getCurrentTrack()) {
+            if (!track || track.platform !== 'local') return null;
+            return track.isVideoFile ? localPlayer : localAudioPlayer;
+        }
 
         /* ================= INDEXEDDB PARA ARQUIVOS LOCAIS ================= */
         const DB_NAME = 'LirouMusicLocalDB';
@@ -1461,6 +1667,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     tracks,
+                    playlists,
                     volume,
                     isShuffle,
                     isRepeatTrack,
@@ -1472,10 +1679,20 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('liroumusic_state_v3');
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('liroumusic_state_v4') || localStorage.getItem('liroumusic_state_v3');
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 tracks = Array.isArray(data.tracks) ? data.tracks : [];
+                playlists = Array.isArray(data.playlists) ? data.playlists.map(p => ({
+                    id: String(p.id || ('pl_' + Math.random().toString(36).slice(2, 10))),
+                    name: String(p.name || 'Playlist sem nome').slice(0, 70),
+                    source: p.source || 'manual',
+                    sourcePlaylistId: p.sourcePlaylistId || null,
+                    createdAt: p.createdAt || new Date().toISOString(),
+                    trackIds: Array.isArray(p.trackIds) ? [...new Set(p.trackIds.map(String))] : []
+                })) : [];
+                const knownTrackIds = new Set(tracks.map(t => String(t.id)));
+                playlists.forEach(p => { p.trackIds = p.trackIds.filter(id => knownTrackIds.has(id)); });
                 if (typeof data.volume === 'number') volume = Math.max(0, Math.min(100, data.volume));
                 isShuffle = !!data.isShuffle;
                 isRepeatTrack = !!data.isRepeatTrack;
@@ -1532,7 +1749,8 @@
 
         function getVolumeLimit() {
             const track = getCurrentTrack();
-            return volumeUnlocked && track && track.platform === 'local' ? 200 : 100;
+            const mobileMode = document.body.classList.contains('mobile-mode');
+            return !mobileMode && volumeUnlocked && track && track.platform === 'local' ? 200 : 100;
         }
 
         function handleVolumeChange(val) {
@@ -1555,21 +1773,33 @@
             }
             volume = num;
             isMuted = num === 0;
+            if (num > 100 && !document.body.classList.contains('mobile-mode')) {
+                ensureLocalAudioBoost(getActiveLocalMediaElement()).catch(() => {});
+            }
             syncAudioVolume();
         }
 
-        async function ensureLocalAudioBoost() {
+        async function ensureLocalAudioBoost(mediaElement = getActiveLocalMediaElement()) {
             try {
+                // Em celulares, mantém o áudio em HTMLMediaElement nativo: isso evita
+                // depender de um AudioContext para o áudio continuar em segundo plano.
+                if (!mediaElement || document.body.classList.contains('mobile-mode') || !volumeUnlocked || volume <= 100) return false;
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return false;
-                if (!localAudioContext) {
-                    localAudioContext = new AudioContextClass();
-                    localMediaSource = localAudioContext.createMediaElementSource(localPlayer);
-                    localAudioGain = localAudioContext.createGain();
-                    localMediaSource.connect(localAudioGain);
-                    localAudioGain.connect(localAudioContext.destination);
+                if (!localAudioContext) localAudioContext = new AudioContextClass();
+                let graph = localAudioGraphs.get(mediaElement);
+                if (!graph) {
+                    const source = localAudioContext.createMediaElementSource(mediaElement);
+                    const gain = localAudioContext.createGain();
+                    source.connect(gain);
+                    gain.connect(localAudioContext.destination);
+                    graph = { source, gain };
+                    localAudioGraphs.set(mediaElement, graph);
                 }
+                localMediaSource = graph.source;
+                localAudioGain = graph.gain;
                 if (localAudioContext.state === 'suspended') await localAudioContext.resume();
+                graph.gain.gain.setTargetAtTime((isMuted ? 0 : Math.min(200, volume)) / 100, localAudioContext.currentTime, 0.02);
                 return true;
             } catch (err) {
                 return false;
@@ -1609,17 +1839,21 @@
         }
 
         function syncAudioVolume() {
-            const effectiveVol = isMuted ? 0 : volume;
             const track = getCurrentTrack();
+            const mobileMode = document.body.classList.contains('mobile-mode');
+            if (mobileMode && volume > 100) volume = 100;
+            const effectiveVol = isMuted ? 0 : Math.min(mobileMode ? 100 : 200, volume);
+            const activeLocalMedia = getActiveLocalMediaElement(track);
 
-            if (localPlayer) {
-                if (localAudioGain) {
-                    localPlayer.volume = 1;
-                    localAudioGain.gain.setTargetAtTime(effectiveVol / 100, localAudioContext.currentTime, 0.02);
+            if (activeLocalMedia) {
+                const graph = localAudioGraphs.get(activeLocalMedia);
+                if (graph && localAudioContext && !mobileMode) {
+                    activeLocalMedia.volume = 1;
+                    graph.gain.gain.setTargetAtTime(effectiveVol / 100, localAudioContext.currentTime, 0.02);
                 } else {
-                    localPlayer.volume = Math.min(1, effectiveVol / 100);
+                    activeLocalMedia.volume = Math.min(1, effectiveVol / 100);
                 }
-                localPlayer.muted = isMuted;
+                activeLocalMedia.muted = isMuted;
             }
 
             if (ytReady && ytPlayer && typeof ytPlayer.setVolume === 'function') {
@@ -1761,6 +1995,36 @@
             }
         }
 
+        function ensureSpotifyEmbedPermissions() {
+            const wrapper = document.getElementById('embedStageWrapper');
+            const iframe = wrapper && wrapper.querySelector('iframe');
+            if (!iframe) return false;
+            const required = ['autoplay', 'encrypted-media', 'fullscreen', 'picture-in-picture'];
+            const current = (iframe.getAttribute('allow') || '').split(';').map(value => value.trim()).filter(Boolean);
+            const merged = [...new Set([...current, ...required])];
+            iframe.setAttribute('allow', merged.join('; '));
+            iframe.setAttribute('allowfullscreen', '');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            return true;
+        }
+
+        function watchSpotifyEmbedPermissions() {
+            const wrapper = document.getElementById('embedStageWrapper');
+            if (!wrapper || ensureSpotifyEmbedPermissions()) return;
+            let attempts = 0;
+            const observer = new MutationObserver(() => {
+                if (ensureSpotifyEmbedPermissions()) observer.disconnect();
+            });
+            observer.observe(wrapper, { childList: true, subtree: true, attributes: true, attributeFilter: ['allow'] });
+            const timer = setInterval(() => {
+                attempts++;
+                if (ensureSpotifyEmbedPermissions() || attempts >= 25) {
+                    clearInterval(timer);
+                    observer.disconnect();
+                }
+            }, 200);
+        }
+
         function connectCurrentExternalPlayer() {
             const track = getCurrentTrack();
             if (!track) return;
@@ -1780,7 +2044,12 @@
                         return;
                     }
                     spotifyController = controller;
+                    ensureSpotifyEmbedPermissions();
+                    watchSpotifyEmbedPermissions();
+                    updateMediaSessionMetadata(track);
                     controller.addListener('ready', () => {
+                        ensureSpotifyEmbedPermissions();
+                        updateMediaSessionMetadata(track);
                         if (pendingSpotifyAutoplay && currentTrackId === track.id) {
                             pendingSpotifyAutoplay = false;
                             try { controller.play(); } catch (err) { showToast('Toque em Play dentro do Spotify para iniciar.', 'warn'); }
@@ -1792,6 +2061,7 @@
                         if (Number.isFinite(data.position)) embedCurrentTime = data.position / 1000;
                         if (Number.isFinite(data.duration)) embedDuration = data.duration / 1000;
                         isPlaying = !data.isPaused;
+                        updateMediaSessionState();
                         updatePlayUI();
                     });
                 });
@@ -1812,6 +2082,8 @@
                             if (rawArtwork) {
                                 const artwork = String(rawArtwork).replace(/-large(?=\.[a-z0-9]+(?:\?|$))/i, '-t500x500');
                                 updateProviderTrackArtwork(track, artwork);
+                            } else {
+                                updateMediaSessionMetadata(track);
                             }
                             if (sound.title && /^(Faixa do SoundCloud$)/i.test(track.title || '')) {
                                 track.title = sound.title;
@@ -1819,6 +2091,7 @@
                                 renderLibrary();
                                 document.getElementById('stageTitle').textContent = sound.title;
                                 document.getElementById('hudTitle').textContent = sound.title;
+                                updateMediaSessionMetadata(track);
                             }
                         });
                     }
@@ -1830,11 +2103,13 @@
                 widget.bind(window.SC.Widget.Events.PLAY, () => {
                     if (currentTrackId !== track.id) return;
                     isPlaying = true;
+                    updateMediaSessionState();
                     updatePlayUI();
                 });
                 widget.bind(window.SC.Widget.Events.PAUSE, () => {
                     if (currentTrackId !== track.id) return;
                     isPlaying = false;
+                    updateMediaSessionState();
                     updatePlayUI();
                 });
                 widget.bind(window.SC.Widget.Events.PLAY_PROGRESS, (data) => {
@@ -2079,6 +2354,32 @@
             }
         }
 
+        function setArtworkImage(image, url) {
+            if (!image) return;
+            const fallback = DEFAULT_ART;
+            image.onerror = () => {
+                image.onerror = null;
+                if (image.src !== fallback) image.src = fallback;
+            };
+            image.decoding = 'async';
+            image.src = url || fallback;
+        }
+
+        function artworkMimeType(url) {
+            const value = String(url || '').toLowerCase();
+            const dataType = value.match(/^data:([^;,]+)/);
+            if (dataType) return dataType[1];
+            try {
+                const path = new URL(url, document.baseURI).pathname;
+                const ext = path.split('.').pop();
+                if (ext === 'png') return 'image/png';
+                if (ext === 'webp') return 'image/webp';
+                if (ext === 'avif') return 'image/avif';
+                if (ext === 'svg') return 'image/svg+xml';
+            } catch (err) {}
+            return 'image/jpeg';
+        }
+
         function updateProviderTrackArtwork(track, artworkUrl) {
             if (!track || !artworkUrl) return false;
             // Atualiza arte padrão ou arte identificada como automática; nunca substitui capa customizada.
@@ -2089,9 +2390,9 @@
             saveState();
             renderLibrary();
             if (currentTrackId === track.id) {
-                document.getElementById('stageCoverImg').src = artworkUrl;
-                document.getElementById('stageBlurBg').src = artworkUrl;
-                document.getElementById('hudThumb').src = artworkUrl;
+                setArtworkImage(document.getElementById('stageCoverImg'), artworkUrl);
+                setArtworkImage(document.getElementById('stageBlurBg'), artworkUrl);
+                setArtworkImage(document.getElementById('hudThumb'), artworkUrl);
                 updateMediaSessionMetadata(track);
             }
             return true;
@@ -2112,6 +2413,7 @@
                 if (currentTrackId === track.id) {
                     document.getElementById('stageTitle').textContent = title;
                     document.getElementById('hudTitle').textContent = title;
+                    updateMediaSessionMetadata(track);
                 }
             }
             // Spotify publica a miniatura diretamente no oEmbed. SoundCloud fornece
@@ -2228,25 +2530,38 @@
                 const ids = await readYouTubePlaylistVideoIds(playlistId);
                 if (!ids.length) throw new Error('Não encontrei vídeos acessíveis nessa playlist.');
 
-                const allUniqueIds = [...new Set(ids)];
-                const uniqueIds = allUniqueIds.slice(0, 100);
-                const existingIds = new Set(tracks.filter(track => track.platform === 'youtube' && track.youtubeId).map(track => track.youtubeId));
-                const pendingIds = uniqueIds.filter(id => !existingIds.has(id));
-                if (!pendingIds.length) {
-                    status.textContent = 'Todas as músicas desta playlist já estão na Biblioteca.';
-                    showToast('Essa playlist já está importada.', 'info');
-                    return;
+                const uniqueIds = [...new Set(ids)].slice(0, 100);
+                let targetPlaylist = playlists.find(p => p.source === 'youtube' && p.sourcePlaylistId === playlistId);
+                if (!targetPlaylist) {
+                    targetPlaylist = {
+                        id: 'ytpl_' + playlistId,
+                        name: `Playlist do YouTube • ${new Date().toLocaleDateString('pt-BR')}`,
+                        source: 'youtube',
+                        sourcePlaylistId: playlistId,
+                        createdAt: new Date().toISOString(),
+                        trackIds: []
+                    };
+                    playlists.unshift(targetPlaylist);
                 }
 
+                const existingByVideoId = new Map();
+                tracks.forEach(track => {
+                    if (track.platform === 'youtube' && track.youtubeId && !existingByVideoId.has(track.youtubeId)) {
+                        existingByVideoId.set(track.youtubeId, track);
+                    }
+                });
+                const missingIds = uniqueIds.filter(videoId => !existingByVideoId.has(videoId));
+                const importedByVideoId = new Map();
                 const imported = [];
-                for (let i = 0; i < pendingIds.length; i += 8) {
-                    const batch = pendingIds.slice(i, i + 8);
-                    status.textContent = `Obtendo nomes e capas: ${Math.min(i + batch.length, pendingIds.length)} de ${pendingIds.length}...`;
-                    const details = await Promise.all(batch.map(async (videoId) => {
+
+                for (let i = 0; i < missingIds.length; i += 8) {
+                    const batch = missingIds.slice(i, i + 8);
+                    status.textContent = `Obtendo nomes e capas: ${Math.min(i + batch.length, missingIds.length)} de ${missingIds.length}...`;
+                    const details = await Promise.all(batch.map(async videoId => {
                         const url = `https://www.youtube.com/watch?v=${videoId}`;
                         const meta = await fetchNoembedMetadata(url);
                         return {
-                            id: `ytpl_${playlistId}_${videoId}`,
+                            id: `yt_${playlistId}_${videoId}`,
                             title: meta && meta.title ? meta.title : `Faixa do YouTube (${uniqueIds.indexOf(videoId) + 1})`,
                             url,
                             platform: 'youtube',
@@ -2256,17 +2571,35 @@
                             cover: meta && meta.thumbnail_url ? meta.thumbnail_url : `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
                         };
                     }));
-                    imported.push(...details);
+                    details.forEach(track => { imported.push(track); importedByVideoId.set(track.youtubeId, track); });
                 }
 
-                tracks.unshift(...imported);
+                if (imported.length) tracks.unshift(...imported);
+                const completeTrackMap = new Map(existingByVideoId);
+                importedByVideoId.forEach((track, videoId) => completeTrackMap.set(videoId, track));
+                const previousPlaylistCount = targetPlaylist.trackIds.length;
+                const importedVideoTrackIds = new Set(uniqueIds.map(videoId => completeTrackMap.get(videoId)).filter(Boolean).map(track => track.id));
+                const preservedAdditionalTracks = targetPlaylist.trackIds.filter(id => {
+                    const oldTrack = tracks.find(track => track.id === id);
+                    return oldTrack && !importedVideoTrackIds.has(id) && !String(id).startsWith('yt_') && !String(id).startsWith('ytpl_');
+                });
+                targetPlaylist.trackIds = uniqueIds
+                    .map(videoId => completeTrackMap.get(videoId))
+                    .filter(Boolean)
+                    .map(track => track.id)
+                    .concat(preservedAdditionalTracks);
+
                 saveState();
+                activeLibraryView = 'playlists';
+                currentPlaylistId = targetPlaylist.id;
                 renderLibrary();
-                status.textContent = `${imported.length} música(s) importada(s) separadamente.`;
+                status.textContent = `${targetPlaylist.trackIds.length} faixa(s) organizadas na playlist.`;
                 toggleModal('addMusicModal', false);
-                selectTrack(imported[0].id, false);
-                showToast(`Playlist importada: ${imported.length} faixa(s) adicionada(s) à Biblioteca.`);
-                if (allUniqueIds.length > 100) showToast('Importei as primeiras 100 faixas desta playlist.', 'warn');
+                if (targetPlaylist.trackIds.length) selectTrack(targetPlaylist.trackIds[0], false);
+                const addedToFolder = targetPlaylist.trackIds.length - previousPlaylistCount;
+                if (imported.length) showToast(`Playlist criada/atualizada! ${imported.length} nova(s) música(s) importada(s).`);
+                else showToast(`Playlist pronta! ${Math.max(0, addedToFolder)} faixa(s) organizadas sem duplicar músicas.`);
+                if (ids.length > 100) showToast('Importei as primeiras 100 faixas desta playlist.', 'warn');
             } catch (err) {
                 status.textContent = err && err.message ? err.message : 'Não foi possível importar a playlist.';
                 showToast(status.textContent, 'warn');
@@ -2387,11 +2720,12 @@
                     title: customTitle || file.name.replace(/\.[^/.]+$/, ''),
                     url: 'local://' + file.name,
                     platform: 'local',
-                    isVideoFile: file.type.startsWith('video/'),
+                    isVideoFile: file.type.startsWith('video/') || /\.mp4$/i.test(file.name),
                     cover: addCoverDataUrl || coverUrl || DEFAULT_ART
                 };
 
                 tracks.unshift(track);
+                addTrackToCurrentPlaylist(track.id);
                 saveState();
                 renderLibrary();
                 toggleModal('addMusicModal', false);
@@ -2473,6 +2807,7 @@
             };
 
             tracks.unshift(track);
+            addTrackToCurrentPlaylist(track.id);
             saveState();
             renderLibrary();
             toggleModal('addMusicModal', false);
@@ -2485,12 +2820,19 @@
             const linkTracks = tracks.filter(t => t.platform !== 'local');
             const localCount = tracks.length - linkTracks.length;
 
+            const exportedIds = new Set(linkTracks.map(track => track.id));
             const payload = {
                 app: 'LirouMusic',
-                version: 4,
+                version: 5,
                 exportedAt: new Date().toISOString(),
                 preferences: { volume, isShuffle, isRepeatTrack, themeConfig },
-                tracks: linkTracks
+                tracks: linkTracks,
+                playlists: playlists.map(p => ({
+                    id: p.id, name: p.name, source: p.source || 'manual',
+                    sourcePlaylistId: p.sourcePlaylistId || null,
+                    createdAt: p.createdAt || null,
+                    trackIds: p.trackIds.filter(id => exportedIds.has(id))
+                })).filter(p => p.trackIds.length)
             };
 
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2520,7 +2862,8 @@
                         throw new Error('Formato inválido');
                     }
 
-                    const existingUrls = new Set(tracks.map(t => t.url));
+                    const existingByUrl = new Map(tracks.map(t => [t.url, t]));
+                    const idMap = new Map();
                     let addedCount = 0;
 
                     parsed.tracks.forEach((item) => {
@@ -2528,22 +2871,46 @@
                             const plat = item.platform || detectPlatform(item.url);
                             const sp = plat === 'spotify' ? parseSpotifyResource(item.url) : null;
                             const cleanUrl = sp ? sp.canonicalUrl : String(item.url);
-                            if (!existingUrls.has(cleanUrl)) {
-                                tracks.push({
-                                    id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                                    title: String(item.title),
-                                    url: cleanUrl,
-                                    platform: plat,
+                            let matched = existingByUrl.get(cleanUrl);
+                            if (!matched) {
+                                matched = {
+                                    id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                                    title: String(item.title), url: cleanUrl, platform: plat,
                                     youtubeId: item.youtubeId || extractYouTubeId(cleanUrl),
                                     spotifyEmbedUrl: sp ? sp.embedUrl : null,
                                     spotifyType: sp ? sp.type : null,
-                                    cover: item.cover || DEFAULT_ART
-                                });
-                                existingUrls.add(cleanUrl);
+                                    cover: item.cover || DEFAULT_ART,
+                                    coverSource: item.coverSource || 'provider'
+                                };
+                                tracks.push(matched);
+                                existingByUrl.set(cleanUrl, matched);
                                 addedCount++;
                             }
+                            if (item.id) idMap.set(String(item.id), matched.id);
                         }
                     });
+
+                    if (Array.isArray(parsed.playlists)) {
+                        parsed.playlists.forEach(item => {
+                            if (!item || !Array.isArray(item.trackIds)) return;
+                            let target = item.sourcePlaylistId
+                                ? playlists.find(p => p.sourcePlaylistId === item.sourcePlaylistId)
+                                : playlists.find(p => p.id === item.id);
+                            if (!target) {
+                                target = {
+                                    id: 'pl_import_' + Math.random().toString(36).slice(2, 10),
+                                    name: String(item.name || 'Playlist importada').slice(0, 70),
+                                    source: item.source || 'manual', sourcePlaylistId: item.sourcePlaylistId || null,
+                                    createdAt: item.createdAt || new Date().toISOString(), trackIds: []
+                                };
+                                playlists.push(target);
+                            }
+                            item.trackIds.forEach(oldId => {
+                                const mappedId = idMap.get(String(oldId));
+                                if (mappedId && !target.trackIds.includes(mappedId)) target.trackIds.push(mappedId);
+                            });
+                        });
+                    }
 
                     if (parsed.preferences) {
                         if (typeof parsed.preferences.volume === 'number') {
@@ -2618,6 +2985,7 @@
                 try { ytPlayer.stopVideo(); } catch (e) {}
             }
             localPlayer.pause();
+            localAudioPlayer.pause();
             if (activeObjectUrl) {
                 URL.revokeObjectURL(activeObjectUrl);
                 activeObjectUrl = null;
@@ -2628,9 +2996,9 @@
             updateMediaSessionMetadata(track);
             document.getElementById('hudSub').textContent = track.platform.toUpperCase();
             document.getElementById('stagePlatformBadge').textContent = track.platform.toUpperCase();
-            document.getElementById('stageCoverImg').src = track.cover;
-            document.getElementById('stageBlurBg').src = track.cover;
-            document.getElementById('hudThumb').src = track.cover;
+            setArtworkImage(document.getElementById('stageCoverImg'), track.cover);
+            setArtworkImage(document.getElementById('stageBlurBg'), track.cover);
+            setArtworkImage(document.getElementById('hudThumb'), track.cover);
             document.getElementById('stageEditBtn').classList.remove('hidden');
             if (track.platform === 'spotify' || track.platform === 'soundcloud') {
                 fetchTrackArtworkMetadata(track);
@@ -2659,12 +3027,19 @@
                 const blob = await getBlobFromDB(track.id);
                 if (blob) {
                     activeObjectUrl = URL.createObjectURL(blob);
-                    localPlayer.src = activeObjectUrl;
-                    await ensureLocalAudioBoost();
+                    const localMedia = getActiveLocalMediaElement(track);
+                    if (!localMedia) {
+                        showToast('Não foi possível selecionar o player deste arquivo.', 'warn');
+                        return;
+                    }
+                    localMedia.src = activeObjectUrl;
+                    localMedia.preload = 'auto';
+                    await ensureLocalAudioBoost(localMedia);
                     syncAudioVolume();
                     if (autoPlay) {
-                        localPlayer.play().then(() => {
+                        localMedia.play().then(() => {
                             isPlaying = true;
+                            updateMediaSessionMetadata(track);
                             updateMediaSessionState();
                             updatePlayUI();
                         }).catch(() => {
@@ -2772,12 +3147,14 @@
             const btnCover = document.getElementById('btnModeCover');
             const btnVideo = document.getElementById('btnModeVideo');
             const localMedia = document.getElementById('localMediaPlayer');
+            const localAudio = document.getElementById('localAudioPlayer');
             const embedNotice = document.getElementById('embedControlNotice');
 
             const isExternalEmbed = !!track && (track.platform === 'spotify' || track.platform === 'soundcloud');
             const isYoutube = !!track && !!track.youtubeId;
             const isLocal = !!track && track.platform === 'local';
-            const isCover = displayMode !== 'video';
+            const isLocalAudio = isLocal && !track.isVideoFile;
+            const isCover = displayMode !== 'video' || isLocalAudio;
             if (embedNotice) embedNotice.classList.toggle('hidden', !isExternalEmbed);
 
             btnCover.className = isCover
@@ -2828,10 +3205,15 @@
                     localMedia.classList.add('hidden');
                 } else if (isLocal) {
                     ytWrap.classList.add('hidden');
-                    localMedia.classList.remove('hidden');
-                    localMedia.style.zIndex = isCover ? '10' : '30';
-                    localMedia.style.opacity = isCover ? '0' : '1';
-                    localMedia.style.pointerEvents = isCover ? 'none' : 'auto';
+                    localAudio.classList.add('hidden');
+                    if (track.isVideoFile) {
+                        localMedia.classList.remove('hidden');
+                        localMedia.style.zIndex = isCover ? '10' : '30';
+                        localMedia.style.opacity = isCover ? '0' : '1';
+                        localMedia.style.pointerEvents = isCover ? 'none' : 'auto';
+                    } else {
+                        localMedia.classList.add('hidden');
+                    }
                 } else {
                     ytWrap.classList.add('hidden');
                     localMedia.classList.add('hidden');
@@ -2855,18 +3237,20 @@
             if (!track) return;
 
             if (track.platform === 'local') {
-                await ensureLocalAudioBoost();
+                const localMedia = getActiveLocalMediaElement(track);
+                if (!localMedia) return;
+                await ensureLocalAudioBoost(localMedia);
                 syncAudioVolume();
-                if (localPlayer.paused) {
+                if (localMedia.paused) {
                     try {
-                        await localPlayer.play();
+                        await localMedia.play();
                         isPlaying = true;
                     } catch (err) {
                         isPlaying = false;
-                        showToast('O navegador bloqueou a reprodução. Tente tocar novamente.', 'warn');
+                        showToast('O navegador bloqueou a reprodução. Toque em Play novamente.', 'warn');
                     }
                 } else {
-                    localPlayer.pause();
+                    localMedia.pause();
                     isPlaying = false;
                 }
                 updateMediaSessionState();
@@ -2958,70 +3342,186 @@
 
         /* ================= CONTROLES DE MÍDIA DO CELULAR ================= */
         function updateMediaSessionMetadata(track) {
-            if (!('mediaSession' in navigator) || !track || track.platform !== 'local') return;
-            try {
-                const artwork = track.cover || DEFAULT_ART;
-                navigator.mediaSession.metadata = new MediaMetadata({
-                    title: track.title || 'Música local',
-                    artist: 'LirouMusic',
-                    album: 'Biblioteca local',
-                    artwork: [{ src: artwork, sizes: '512x512', type: 'image/png' }]
-                });
-            } catch (e) {}
+            if (!('mediaSession' in navigator) || !track) return;
+            const artwork = track.cover || DEFAULT_ART;
+            const title = track.title || 'Música';
+            const artist = track.artist || (track.platform === 'local' ? 'Arquivo local' : track.platform === 'spotify' ? 'Spotify' : track.platform === 'soundcloud' ? 'SoundCloud' : 'LirouMusic');
+            const applyMetadata = (imageUrl, mime) => {
+                try {
+                    if (currentTrackId && currentTrackId !== track.id) return;
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title,
+                        artist,
+                        album: 'LirouMusic',
+                        artwork: [
+                            { src: imageUrl, sizes: '96x96', type: mime },
+                            { src: imageUrl, sizes: '256x256', type: mime },
+                            { src: imageUrl, sizes: '512x512', type: mime }
+                        ]
+                    });
+                } catch (e) {}
+            };
+            const mime = artworkMimeType(artwork);
+            applyMetadata(artwork, mime);
+
+            // Lockscreens vary in SVG support. Rasterize our own SVG cover to PNG
+            // so Android/iOS media controls receive a widely supported artwork format.
+            if (mime === 'image/svg+xml' && String(artwork).startsWith('data:image/svg+xml')) {
+                const image = new Image();
+                image.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 512;
+                        canvas.height = 512;
+                        const context = canvas.getContext('2d');
+                        if (!context) return;
+                        context.drawImage(image, 0, 0, 512, 512);
+                        applyMetadata(canvas.toDataURL('image/png'), 'image/png');
+                    } catch (e) {}
+                };
+                image.src = artwork;
+            }
         }
 
         function updateMediaSessionState() {
             if (!('mediaSession' in navigator)) return;
             try {
                 navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-                if (localPlayer && Number.isFinite(localPlayer.duration) && localPlayer.duration > 0 && 'setPositionState' in navigator.mediaSession) {
+                const track = getCurrentTrack();
+                let duration = 0, position = 0;
+                if (track && track.platform === 'local') {
+                    const media = getActiveLocalMediaElement(track);
+                    duration = media && Number.isFinite(media.duration) ? media.duration : 0;
+                    position = media ? (media.currentTime || 0) : 0;
+                } else if (track && (track.platform === 'spotify' || track.platform === 'soundcloud')) {
+                    duration = embedDuration || 0;
+                    position = embedCurrentTime || 0;
+                }
+                if (duration > 0 && 'setPositionState' in navigator.mediaSession) {
                     navigator.mediaSession.setPositionState({
-                        duration: localPlayer.duration,
-                        playbackRate: localPlayer.playbackRate || 1,
-                        position: Math.min(localPlayer.currentTime || 0, localPlayer.duration)
+                        duration,
+                        playbackRate: 1,
+                        position: Math.min(position, duration)
                     });
                 }
             } catch (e) {}
         }
 
+        function mediaSessionPlay() {
+            const track = getCurrentTrack();
+            if (!track) return;
+            if (track.platform === 'local') {
+                const media = getActiveLocalMediaElement(track);
+                if (!media || !media.src) return;
+                ensureLocalAudioBoost(media).finally(() => media.play().catch(() => {}));
+            } else if (track.platform === 'spotify' && spotifyController) {
+                try { spotifyController.play(); } catch (e) {}
+            } else if (track.platform === 'soundcloud' && soundCloudWidget) {
+                try { soundCloudWidget.play(); } catch (e) {}
+            }
+        }
+
+        function mediaSessionPause() {
+            const track = getCurrentTrack();
+            if (!track) return;
+            if (track.platform === 'local') {
+                const media = getActiveLocalMediaElement(track);
+                if (media) media.pause();
+            } else if (track.platform === 'spotify' && spotifyController) {
+                try { spotifyController.pause(); } catch (e) {}
+            } else if (track.platform === 'soundcloud' && soundCloudWidget) {
+                try { soundCloudWidget.pause(); } catch (e) {}
+            }
+        }
+
         if ('mediaSession' in navigator) {
             try {
-                navigator.mediaSession.setActionHandler('play', () => {
-                    if (localPlayer.src) localPlayer.play().catch(() => {});
-                });
-                navigator.mediaSession.setActionHandler('pause', () => localPlayer.pause());
+                navigator.mediaSession.setActionHandler('play', mediaSessionPlay);
+                navigator.mediaSession.setActionHandler('pause', mediaSessionPause);
                 navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
                 navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
                 navigator.mediaSession.setActionHandler('seekbackward', (details) => {
-                    localPlayer.currentTime = Math.max(0, localPlayer.currentTime - (details.seekOffset || 10));
+                    const track = getCurrentTrack();
+                    const media = getActiveLocalMediaElement(track);
+                    if (media) media.currentTime = Math.max(0, media.currentTime - (details.seekOffset || 10));
+                    else if (track && track.platform === 'spotify' && spotifyController) spotifyController.seek(Math.max(0, embedCurrentTime - (details.seekOffset || 10)));
+                    else if (track && track.platform === 'soundcloud' && soundCloudWidget) soundCloudWidget.seekTo(Math.max(0, embedCurrentTime - (details.seekOffset || 10)) * 1000);
                     updateMediaSessionState();
                 });
                 navigator.mediaSession.setActionHandler('seekforward', (details) => {
-                    const end = Number.isFinite(localPlayer.duration) ? localPlayer.duration : Infinity;
-                    localPlayer.currentTime = Math.min(end, localPlayer.currentTime + (details.seekOffset || 10));
+                    const track = getCurrentTrack();
+                    const media = getActiveLocalMediaElement(track);
+                    if (media) media.currentTime = Math.min(Number.isFinite(media.duration) ? media.duration : Infinity, media.currentTime + (details.seekOffset || 10));
+                    else if (track && track.platform === 'spotify' && spotifyController) spotifyController.seek(Math.min(embedDuration, embedCurrentTime + (details.seekOffset || 10)));
+                    else if (track && track.platform === 'soundcloud' && soundCloudWidget) soundCloudWidget.seekTo(Math.min(embedDuration, embedCurrentTime + (details.seekOffset || 10)) * 1000);
                     updateMediaSessionState();
                 });
                 navigator.mediaSession.setActionHandler('seekto', (details) => {
-                    if (Number.isFinite(details.seekTime)) localPlayer.currentTime = details.seekTime;
+                    if (!Number.isFinite(details.seekTime)) return;
+                    const track = getCurrentTrack();
+                    const media = getActiveLocalMediaElement(track);
+                    if (media) media.currentTime = details.seekTime;
+                    else if (track && track.platform === 'spotify' && spotifyController) spotifyController.seek(details.seekTime);
+                    else if (track && track.platform === 'soundcloud' && soundCloudWidget) soundCloudWidget.seekTo(details.seekTime * 1000);
                     updateMediaSessionState();
                 });
             } catch (e) {}
         }
 
         /* ================= TEMPO & PROGRESSO ================= */
-        localPlayer.addEventListener('loadedmetadata', () => { syncAudioVolume(); updateMediaSessionState(); });
-        localPlayer.addEventListener('timeupdate', updateMediaSessionState);
-        localPlayer.addEventListener('play', () => { syncAudioVolume(); isPlaying = true; updateMediaSessionState(); updatePlayUI(); });
-        localPlayer.addEventListener('pause', () => { isPlaying = false; updateMediaSessionState(); updatePlayUI(); });
-        localPlayer.addEventListener('ended', () => {
-            if (isRepeatTrack) {
-                localPlayer.currentTime = 0;
-                localPlayer.play().catch(() => {});
+        function bindLocalMediaEvents(mediaElement) {
+            mediaElement.addEventListener('loadedmetadata', () => {
+                if (getActiveLocalMediaElement() !== mediaElement) return;
+                syncAudioVolume();
+                updateMediaSessionState();
+            });
+            mediaElement.addEventListener('timeupdate', () => {
+                if (getActiveLocalMediaElement() === mediaElement) updateMediaSessionState();
+            });
+            mediaElement.addEventListener('play', () => {
+                if (getActiveLocalMediaElement() !== mediaElement) return;
+                syncAudioVolume();
                 isPlaying = true;
+                updateMediaSessionState();
                 updatePlayUI();
-            } else {
-                nextTrack();
+            });
+            mediaElement.addEventListener('pause', () => {
+                if (getActiveLocalMediaElement() !== mediaElement) return;
+                isPlaying = false;
+                updateMediaSessionState();
+                updatePlayUI();
+            });
+            mediaElement.addEventListener('ended', () => {
+                if (getActiveLocalMediaElement() !== mediaElement) return;
+                if (isRepeatTrack) {
+                    mediaElement.currentTime = 0;
+                    mediaElement.play().catch(() => {});
+                    isPlaying = true;
+                    updateMediaSessionState();
+                    updatePlayUI();
+                } else {
+                    nextTrack();
+                }
+            });
+        }
+        bindLocalMediaEvents(localPlayer);
+        bindLocalMediaEvents(localAudioPlayer);
+
+        document.addEventListener('visibilitychange', () => {
+            const track = getCurrentTrack();
+            const media = getActiveLocalMediaElement(track);
+            if (document.hidden) {
+                wasPlayingBeforePageHidden = !!(track && track.platform === 'local' && !track.isVideoFile && media && !media.paused);
+                return; // Não pausar mídia ao minimizar ou trocar de aplicativo.
             }
+            if (wasPlayingBeforePageHidden && track && track.platform === 'local' && !track.isVideoFile && media && media.paused) {
+                media.play().then(() => {
+                    isPlaying = true;
+                    updateMediaSessionState();
+                    updatePlayUI();
+                }).catch(() => {});
+            }
+            wasPlayingBeforePageHidden = false;
         });
 
         function startTimer() {
@@ -3031,8 +3531,9 @@
                 if (!track) return;
                 let cur = 0, dur = 0;
                 if (track.platform === 'local') {
-                    cur = localPlayer.currentTime || 0;
-                    dur = localPlayer.duration || 0;
+                    const media = getActiveLocalMediaElement(track);
+                    cur = media ? (media.currentTime || 0) : 0;
+                    dur = media ? (media.duration || 0) : 0;
                 } else if (track.youtubeId && ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
                     cur = ytPlayer.getCurrentTime() || 0;
                     dur = ytPlayer.getDuration() || 0;
@@ -3051,8 +3552,9 @@
         function handleSeek(pct) {
             const track = tracks.find(t => t.id === currentTrackId);
             if (!track) return;
-            if (track.platform === 'local' && localPlayer.duration) {
-                localPlayer.currentTime = (pct / 100) * localPlayer.duration;
+            const localMedia = getActiveLocalMediaElement(track);
+            if (track.platform === 'local' && localMedia && localMedia.duration) {
+                localMedia.currentTime = (pct / 100) * localMedia.duration;
             } else if (track.youtubeId && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
                 ytPlayer.seekTo((pct / 100) * (ytPlayer.getDuration() || 0), true);
             } else if (track.platform === 'spotify' && spotifyController && embedDuration > 0) {
@@ -3067,7 +3569,13 @@
             return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
         }
 
-        /* ================= BIBLIOTECA & EDIÇÃO ================= */
+        /* ================= BIBLIOTECA, PLAYLISTS E ORGANIZAÇÃO DO HUD ================= */
+        function setLibraryView(view, playlistId = null) {
+            activeLibraryView = view;
+            currentPlaylistId = view === 'playlist-detail' ? playlistId : null;
+            renderLibrary();
+        }
+
         function setFilter(f) {
             activeFilter = f;
             document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -3078,54 +3586,292 @@
             renderLibrary();
         }
 
+        function openCreatePlaylistModal() {
+            document.getElementById('playlistContextMenu').classList.add('hidden');
+            document.getElementById('playlistCreationContextMenu').classList.add('hidden');
+            returnToAssignAfterCreate = !document.getElementById('assignPlaylistModal').classList.contains('hidden') && !!assigningTrackId;
+            if (returnToAssignAfterCreate) toggleModal('assignPlaylistModal', false);
+            editingPlaylistId = null;
+            document.getElementById('createPlaylistTitle').textContent = 'Nova playlist';
+            document.getElementById('playlistNameInput').value = '';
+            toggleModal('createPlaylistModal', true);
+            setTimeout(() => document.getElementById('playlistNameInput').focus(), 30);
+        }
+
+        function savePlaylistFromModal(e) {
+            e.preventDefault();
+            const name = document.getElementById('playlistNameInput').value.trim().slice(0, 70);
+            if (!name) return;
+            if (editingPlaylistId) {
+                const playlist = playlists.find(p => p.id === editingPlaylistId);
+                if (playlist) playlist.name = name;
+            } else {
+                playlists.unshift({
+                    id: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name, source: 'manual', sourcePlaylistId: null,
+                    createdAt: new Date().toISOString(), trackIds: []
+                });
+            }
+            editingPlaylistId = null;
+            saveState();
+            toggleModal('createPlaylistModal', false);
+            if (returnToAssignAfterCreate && assigningTrackId) {
+                const created = playlists[0];
+                if (created && !created.trackIds.includes(assigningTrackId)) created.trackIds.push(assigningTrackId);
+                returnToAssignAfterCreate = false;
+                assigningTrackId = null;
+            }
+            activeLibraryView = 'playlists';
+            currentPlaylistId = null;
+            saveState();
+            renderLibrary();
+            showToast('Playlist salva!');
+        }
+
+        function renamePlaylist(id) {
+            document.getElementById('playlistContextMenu').classList.add('hidden');
+            const playlist = playlists.find(p => p.id === id);
+            if (!playlist) return;
+            editingPlaylistId = id;
+            document.getElementById('createPlaylistTitle').textContent = 'Renomear playlist';
+            document.getElementById('playlistNameInput').value = playlist.name;
+            toggleModal('createPlaylistModal', true);
+            setTimeout(() => document.getElementById('playlistNameInput').focus(), 30);
+        }
+
+        function deletePlaylist(id) {
+            document.getElementById('playlistContextMenu').classList.add('hidden');
+            const playlist = playlists.find(p => p.id === id);
+            if (!playlist) return;
+            if (!window.confirm(`Excluir a playlist "${playlist.name}"? As músicas continuarão na Biblioteca.`)) return;
+            playlists = playlists.filter(p => p.id !== id);
+            if (currentPlaylistId === id) { activeLibraryView = 'playlists'; currentPlaylistId = null; }
+            saveState();
+            renderLibrary();
+            showToast('Playlist excluída. As músicas continuam na Biblioteca.');
+        }
+
+        function openPlaylistContextMenu(id, e) {
+            e.preventDefault(); e.stopPropagation();
+            contextPlaylistId = id;
+            const menu = document.getElementById('playlistContextMenu');
+            menu.classList.remove('hidden');
+            menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - 205))}px`;
+            menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - 100))}px`;
+        }
+
+        function openPlaylistCreationContext(e) {
+            if (activeLibraryView !== 'playlists' || e.target.closest('[data-playlist-card]')) return;
+            e.preventDefault();
+            const menu = document.getElementById('playlistCreationContextMenu');
+            menu.classList.remove('hidden');
+            menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - 205))}px`;
+            menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - 80))}px`;
+        }
+
+        function addTrackToCurrentPlaylist(trackId) {
+            if (!currentPlaylistId) return;
+            const playlist = playlists.find(p => p.id === currentPlaylistId);
+            if (playlist && trackId && !playlist.trackIds.includes(trackId)) playlist.trackIds.push(trackId);
+        }
+
+        function openAssignTrackModal(trackId) {
+            document.getElementById('contextMenu').classList.add('hidden');
+            const track = tracks.find(t => t.id === trackId);
+            if (!track) return;
+            if (!playlists.length) {
+                assigningTrackId = trackId;
+                showToast('Crie uma playlist para organizar esta música.', 'warn');
+                openCreatePlaylistModal();
+                returnToAssignAfterCreate = true;
+                return;
+            }
+            assigningTrackId = trackId;
+            document.getElementById('assignTrackName').textContent = track.title;
+            const select = document.getElementById('assignPlaylistSelect');
+            select.innerHTML = playlists.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+            if (currentPlaylistId && playlists.some(p => p.id === currentPlaylistId)) select.value = currentPlaylistId;
+            toggleModal('assignPlaylistModal', true);
+        }
+
+        function confirmAssignTrackToPlaylist() {
+            const playlist = playlists.find(p => p.id === document.getElementById('assignPlaylistSelect').value);
+            if (!playlist || !tracks.some(t => t.id === assigningTrackId)) return;
+            if (!playlist.trackIds.includes(assigningTrackId)) playlist.trackIds.push(assigningTrackId);
+            const assignedName = playlist.name;
+            assigningTrackId = null;
+            saveState();
+            toggleModal('assignPlaylistModal', false);
+            renderLibrary();
+            showToast(`Música adicionada a "${assignedName}".`);
+        }
+
+        function removeTrackFromCurrentPlaylist(trackId) {
+            document.getElementById('contextMenu').classList.add('hidden');
+            const playlist = playlists.find(p => p.id === currentPlaylistId);
+            if (!playlist) return;
+            playlist.trackIds = playlist.trackIds.filter(id => id !== trackId);
+            saveState();
+            renderLibrary();
+            showToast('Música removida desta playlist. Ela continua na Biblioteca.');
+        }
+
+        function moveTrackInCurrentView(trackId, delta) {
+            const playlist = currentPlaylistId ? playlists.find(p => p.id === currentPlaylistId) : null;
+            const collection = playlist ? playlist.trackIds : tracks.map(t => t.id);
+            const index = collection.indexOf(trackId);
+            const target = index + delta;
+            if (index < 0 || target < 0 || target >= collection.length) return;
+            [collection[index], collection[target]] = [collection[target], collection[index]];
+            if (!playlist) {
+                const order = new Map(collection.map((id, i) => [id, i]));
+                tracks.sort((a, b) => order.get(a.id) - order.get(b.id));
+            }
+            saveState();
+            renderLibrary();
+        }
+
+        function dropTrackBefore(targetId) {
+            if (!draggedTrackId || draggedTrackId === targetId) return;
+            const playlist = currentPlaylistId ? playlists.find(p => p.id === currentPlaylistId) : null;
+            if (playlist) {
+                const ids = playlist.trackIds;
+                const from = ids.indexOf(draggedTrackId), to = ids.indexOf(targetId);
+                if (from >= 0 && to >= 0) { ids.splice(from, 1); ids.splice(to, 0, draggedTrackId); }
+            } else {
+                const from = tracks.findIndex(t => t.id === draggedTrackId), to = tracks.findIndex(t => t.id === targetId);
+                if (from >= 0 && to >= 0) { const [item] = tracks.splice(from, 1); tracks.splice(to, 0, item); }
+            }
+            draggedTrackId = null;
+            saveState();
+            renderLibrary();
+        }
+
+        function renderPlaylistCards(list, query) {
+            const matching = playlists.filter(p => !query || p.name.toLowerCase().includes(query));
+            list.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1';
+            if (!matching.length) {
+                const empty = document.createElement('div');
+                empty.className = 'hud-card rounded-2xl p-6 text-center sm:col-span-2';
+                empty.innerHTML = `<p class="text-sm font-bold text-white">Nenhuma playlist por aqui</p><p class="text-xs text-purple-200/60 mt-1">Clique em “＋ Nova playlist” ou use o botão direito nesta área para criar uma.</p>`;
+                list.appendChild(empty);
+                return;
+            }
+            matching.forEach(playlist => {
+                const count = playlist.trackIds.filter(id => tracks.some(t => t.id === id)).length;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'hud-card rounded-2xl p-4 text-left flex flex-col gap-3 min-h-[112px]';
+                card.dataset.playlistCard = 'true';
+                card.onclick = () => setLibraryView('playlist-detail', playlist.id);
+                card.oncontextmenu = e => openPlaylistContextMenu(playlist.id, e);
+                card.innerHTML = `<span class="text-2xl">${playlist.source === 'youtube' ? '▶️' : '♫'}</span><span class="min-w-0"><strong class="block text-sm text-white truncate">${escapeHtml(playlist.name)}</strong><small class="block text-[10px] text-purple-200/55 mt-1">${count} música(s) • ${playlist.source === 'youtube' ? 'Importada do YouTube' : 'Playlist personalizada'}</small></span>`;
+                list.appendChild(card);
+            });
+        }
+
         function renderLibrary() {
             const list = document.getElementById('libraryList');
             const tutorial = document.getElementById('onboardingTutorial');
-            const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-            document.getElementById('trackCountBadge').textContent = tracks.length;
-            list.innerHTML = '';
-
-            if (tracks.length === 0) {
-                tutorial.classList.remove('hidden');
+            const searchEl = document.getElementById('searchInput');
+            const query = (searchEl.value || '').toLowerCase().trim();
+            const heading = document.getElementById('libraryHeading');
+            const description = document.getElementById('libraryDescription');
+            const filters = document.getElementById('platformFilters');
+            const detailHeader = document.getElementById('playlistDetailHeader');
+            const navLibrary = document.getElementById('navLibrary');
+            const navPlaylists = document.getElementById('navPlaylists');
+            const createBtn = document.getElementById('createPlaylistButton');
+            const backBtn = document.getElementById('backToPlaylistsButton');
+            const playlist = activeLibraryView === 'playlist-detail' ? playlists.find(p => p.id === currentPlaylistId) : null;
+            if (activeLibraryView === 'playlist-detail' && !playlist) {
+                activeLibraryView = 'playlists';
+                currentPlaylistId = null;
+                renderLibrary();
                 return;
             }
-            tutorial.classList.add('hidden');
+            const isLibrary = activeLibraryView === 'library';
+            const isBrowser = activeLibraryView === 'playlists';
 
+            list.innerHTML = '';
+            searchEl.placeholder = isBrowser ? 'Buscar playlist...' : (playlist ? 'Buscar música nesta playlist...' : 'Buscar música...');
+            document.getElementById('trackCountBadge').textContent = isLibrary ? tracks.length : (isBrowser ? playlists.length : (playlist ? playlist.trackIds.length : 0));
+            heading.textContent = isLibrary ? 'Biblioteca' : (isBrowser ? 'Playlists' : playlist.name);
+            description.textContent = isLibrary ? 'Todas as suas músicas • Arraste para reorganizar ou use as setas.' : (isBrowser ? 'Suas playlists ficam organizadas aqui, separadas da Biblioteca.' : 'Arraste as faixas para ordenar • Remover daqui não apaga a música original.');
+            filters.classList.toggle('hidden', !isLibrary);
+            detailHeader.classList.toggle('hidden', !playlist);
+            detailHeader.classList.toggle('flex', !!playlist);
+            createBtn.classList.toggle('hidden', !isBrowser);
+            backBtn.classList.toggle('hidden', !playlist);
+            navLibrary.classList.toggle('playlist-nav-active', isLibrary);
+            navPlaylists.classList.toggle('playlist-nav-active', !isLibrary);
+            tutorial.classList.toggle('hidden', !isLibrary || tracks.length > 0);
+            if (isBrowser) {
+                renderPlaylistCards(list, query);
+                return;
+            }
+            if (!isLibrary && !playlist) return;
+            if (playlist) {
+                document.getElementById('playlistDetailName').textContent = playlist.name;
+                const validIds = playlist.trackIds.filter(id => tracks.some(t => t.id === id));
+                document.getElementById('playlistDetailCount').textContent = `${validIds.length} música(s) • playlist independente da Biblioteca`;
+                const titleForAssign = document.getElementById('assignTrackName');
+                const sourceTracks = validIds.map(id => tracks.find(t => t.id === id)).filter(Boolean);
+                const filtered = sourceTracks.filter(t => !query || t.title.toLowerCase().includes(query) || t.platform.toLowerCase().includes(query));
+                renderTrackRows(list, filtered);
+                return;
+            }
+            if (tracks.length === 0) return;
             const filtered = tracks.filter(t => {
                 const matchFilter = activeFilter === 'all' || t.platform === activeFilter;
                 const matchSearch = !query || t.title.toLowerCase().includes(query) || t.platform.toLowerCase().includes(query);
                 return matchFilter && matchSearch;
             });
+            renderTrackRows(list, filtered);
+        }
 
-            filtered.forEach(track => {
+        function renderTrackRows(list, filtered) {
+            list.className = 'flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1';
+            if (!filtered.length) {
+                const empty = document.createElement('div');
+                empty.className = 'hud-card rounded-2xl p-5 text-center text-xs text-purple-200/60';
+                empty.textContent = currentPlaylistId ? 'Esta playlist ainda não tem músicas. Use “Adicionar faixa” ou importe uma playlist do YouTube.' : 'Nenhuma música encontrada com esse filtro.';
+                list.appendChild(empty);
+                return;
+            }
+            filtered.forEach((track, index) => {
                 const active = track.id === currentTrackId;
                 const el = document.createElement('div');
+                el.draggable = true;
+                el.dataset.trackId = track.id;
                 el.className = `hud-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer ${active ? 'active-track' : ''}`;
                 el.onclick = () => selectTrack(track.id, true);
-                el.oncontextmenu = (e) => {
-                    e.preventDefault();
-                    contextTrackId = track.id;
-                    const menu = document.getElementById('contextMenu');
-                    menu.classList.remove('hidden');
-                    menu.style.left = `${Math.min(e.clientX, window.innerWidth - 220)}px`;
-                    menu.style.top = `${Math.min(e.clientY, window.innerHeight - 100)}px`;
+                el.oncontextmenu = e => {
+                    e.preventDefault(); contextTrackId = track.id;
+                    document.getElementById('removeFromPlaylistContextBtn').classList.toggle('hidden', !currentPlaylistId);
+                    const menu = document.getElementById('contextMenu'); menu.classList.remove('hidden');
+                    menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - 225))}px`;
+                    menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - 160))}px`;
                 };
-
+                el.addEventListener('dragstart', e => { draggedTrackId = track.id; el.classList.add('track-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', track.id); } catch (err) {} });
+                el.addEventListener('dragend', () => { draggedTrackId = null; el.classList.remove('track-dragging'); document.querySelectorAll('.track-drop-target').forEach(node => node.classList.remove('track-drop-target')); });
+                el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('track-drop-target'); });
+                el.addEventListener('dragleave', () => el.classList.remove('track-drop-target'));
+                el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('track-drop-target'); dropTrackBefore(track.id); });
+                const upDisabled = index === 0 ? 'disabled opacity-30' : '';
+                const downDisabled = index === filtered.length - 1 ? 'disabled opacity-30' : '';
                 el.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 flex-1">
-                        <img src="${track.cover}" onerror="this.src='${DEFAULT_ART}'" class="w-11 h-11 rounded-xl object-cover border border-purple-300/20 shrink-0">
-                        <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold ${active ? 'text-purple-200' : 'text-white'} truncate">${escapeHtml(track.title)}</p>
-                            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/20">${track.platform}</span>
-                        </div>
+                        <span class="text-purple-200/35 text-xs select-none" title="Arraste para reorganizar">⠿</span>
+                        <img src="${escapeAttribute(track.cover || DEFAULT_ART)}" onerror="this.src='${DEFAULT_ART}'" alt="" class="w-11 h-11 rounded-xl object-cover border border-purple-300/20 shrink-0">
+                        <div class="min-w-0 flex-1"><p class="text-sm font-semibold ${active ? 'text-purple-200' : 'text-white'} truncate">${escapeHtml(track.title)}</p><span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/20">${escapeHtml(track.platform)}</span></div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="event.stopPropagation(); openEditModal('${track.id}')" title="Editar Nome ou Capa"
-                            class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20 cursor-pointer">✎</button>
-                        <button type="button" onclick="event.stopPropagation(); deleteTrack('${track.id}')" title="Excluir Música"
-                            class="p-1.5 rounded-lg text-rose-300/65 hover:text-rose-200 hover:bg-rose-500/20 cursor-pointer">✕</button>
-                    </div>
-                `;
+                    <div class="flex items-center gap-1 shrink-0">
+                        <div class="track-reorder-controls flex flex-col gap-0.5"><button type="button" ${upDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', -1)" title="Mover para cima" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▲</button><button type="button" ${downDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', 1)" title="Mover para baixo" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▼</button></div>
+                        <button type="button" onclick="event.stopPropagation(); openEditModal('${escapeAttribute(track.id)}')" title="Editar Nome ou Capa" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">✎</button>
+                        <button type="button" onclick="event.stopPropagation(); openAssignTrackModal('${escapeAttribute(track.id)}')" title="Adicionar a uma playlist" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">▤</button>
+                        <button type="button" onclick="event.stopPropagation(); deleteTrack('${escapeAttribute(track.id)}')" title="Excluir Música" class="p-1.5 rounded-lg text-rose-300/65 hover:text-rose-200 hover:bg-rose-500/20">✕</button>
+                    </div>`;
                 list.appendChild(el);
             });
         }
@@ -3160,9 +3906,10 @@
                 if (track.id === currentTrackId) {
                     document.getElementById('stageTitle').textContent = track.title;
                     document.getElementById('hudTitle').textContent = track.title;
-                    document.getElementById('stageCoverImg').src = track.cover;
-                    document.getElementById('stageBlurBg').src = track.cover;
-                    document.getElementById('hudThumb').src = track.cover;
+                    setArtworkImage(document.getElementById('stageCoverImg'), track.cover);
+                    setArtworkImage(document.getElementById('stageBlurBg'), track.cover);
+                    setArtworkImage(document.getElementById('hudThumb'), track.cover);
+                    updateMediaSessionMetadata(track);
                 }
                 toggleModal('editModal', false);
                 showToast('Alterações salvas!');
@@ -3184,12 +3931,14 @@
             if (idx === -1) return;
             if (tracks[idx].platform === 'local') deleteBlobFromDB(id);
             tracks.splice(idx, 1);
+            playlists.forEach(playlist => { playlist.trackIds = playlist.trackIds.filter(trackId => trackId !== id); });
             saveState();
             renderLibrary();
             if (currentTrackId === id) {
                 cleanupExternalPlayers();
                 currentTrackId = null;
                 localPlayer.pause();
+                localAudioPlayer.pause();
                 if (ytReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
                     try { ytPlayer.stopVideo(); } catch (e) {}
                 }
@@ -3219,15 +3968,60 @@
 
         function escapeHtml(s) {
             const d = document.createElement('div');
-            d.textContent = s;
+            d.textContent = String(s == null ? '' : s);
             return d.innerHTML;
+        }
+
+        function escapeAttribute(s) {
+            return escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/`/g, '&#96;');
+        }
+
+        function chooseDeviceMode(mode) {
+            setDeviceMode(mode);
+            const overlay = document.getElementById('welcomeOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function setDeviceMode(mode) {
+            const normalized = mode === 'mobile' ? 'mobile' : 'pc';
+            document.body.classList.toggle('mobile-mode', normalized === 'mobile');
+            if (normalized === 'mobile' && volume > 100) {
+                volume = 100;
+                syncAudioVolume();
+            }
+            try { localStorage.setItem('liroumusic_device_mode', normalized); } catch (err) {}
+        }
+
+        function toggleMobileUtilityMenu(forceState) {
+            const menu = document.getElementById('mobileUtilityMenu');
+            if (!menu) return;
+            if (typeof forceState === 'boolean') menu.classList.toggle('hidden', !forceState);
+            else menu.classList.toggle('hidden');
+        }
+
+        function startWelcomeSequence() {
+            const intro = document.getElementById('welcomeIntro');
+            const picker = document.getElementById('welcomeDevicePicker');
+            if (!intro || !picker) return;
+            try {
+                const saved = localStorage.getItem('liroumusic_device_mode');
+                if (saved === 'mobile' || saved === 'pc') setDeviceMode(saved);
+            } catch (err) {}
+            const delay = 5000;
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                picker.classList.remove('hidden');
+            }, delay);
         }
 
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#contextMenu')) document.getElementById('contextMenu').classList.add('hidden');
-            if (!e.target.closest('#themePopover') && !e.target.closest('#themeSettingsBtn')) {
+            if (!e.target.closest('#playlistContextMenu')) document.getElementById('playlistContextMenu').classList.add('hidden');
+            if (!e.target.closest('#playlistCreationContextMenu')) document.getElementById('playlistCreationContextMenu').classList.add('hidden');
+            if (!e.target.closest('#themePopover') && !e.target.closest('#themeSettingsBtn') && !e.target.closest('#mobileUtilityMenu')) {
                 document.getElementById('themePopover').classList.add('hidden');
             }
+            if (!e.target.closest('#mobileTopActions')) toggleMobileUtilityMenu(false);
             if (!e.target.closest('#downloadSitesHud')) toggleDownloadSitesPanel(false);
         });
 
@@ -3240,6 +4034,8 @@
         });
 
         window.addEventListener('DOMContentLoaded', async () => {
+            startWelcomeSequence();
+            document.getElementById('libraryList').addEventListener('contextmenu', openPlaylistCreationContext);
             setupVolumeDragInteraction();
             setupSvPadInteraction('bgSvPad', 'bg');
             setupSvPadInteraction('pearlSvPad', 'pearl');
