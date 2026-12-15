@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="dark">
 <head>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0d0d0d">
-<link rel="icon" type="image/png"
-      sizes="192x192" href="./icon-192.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#0d0d0d">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <title>LirouMusic V2 — Pearlescent Media Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -441,6 +440,8 @@
         body.mobile-mode #stageViewport { min-height: 190px !important; aspect-ratio: 16 / 10; }
         body.mobile-mode #libraryList { max-height: min(48vh, 430px) !important; padding-right: 0 !important; }
         body.mobile-mode #libraryList .hud-card { padding: 9px !important; gap: 7px !important; }
+        body.mobile-mode #libraryList .virtual-track-row { height: 82px; min-height: 82px; box-sizing: border-box; overflow: hidden; margin: 0 0 10px; }
+        body.mobile-mode #libraryList .virtual-scroll-spacer { display: block; width: 1px; pointer-events: none; }
         body.mobile-mode #libraryList img { width: 40px !important; height: 40px !important; }
         body.mobile-mode #libraryList .track-reorder-controls button { min-width: 28px; min-height: 30px; }
         body.mobile-mode footer { padding: 7px 9px calc(7px + env(safe-area-inset-bottom)) !important; }
@@ -1280,6 +1281,7 @@
         let addCoverDataUrl = '';
         let activeObjectUrl = null;
         let progressTimer = null;
+        let lirouStateReady = false;
 
         let ytPlayer = null;
         let ytReady = false;
@@ -3798,6 +3800,11 @@
             const createBtn = document.getElementById('createPlaylistButton');
             const backBtn = document.getElementById('backToPlaylistsButton');
             const playlist = activeLibraryView === 'playlist-detail' ? playlists.find(p => p.id === currentPlaylistId) : null;
+            const deviceModeKey = document.body.classList.contains('mobile-mode') ? 'mobile' : 'pc';
+            const renderKey = `${activeLibraryView}|${currentPlaylistId || ''}|${query}|${activeFilter}|${deviceModeKey}`;
+            if (list._lirouRenderKey !== renderKey) list.scrollTop = 0;
+            list._lirouRenderKey = renderKey;
+            list._virtualTrackData = null;
             if (activeLibraryView === 'playlist-detail' && !playlist) {
                 activeLibraryView = 'playlists';
                 currentPlaylistId = null;
@@ -3844,50 +3851,122 @@
             renderTrackRows(list, filtered);
         }
 
+        function renderVirtualTrackRows(list, filtered) {
+            const rowStride = 92; // 82px de linha + 10px de espaçamento (fixo apenas no modo mobile).
+            const overscan = 5;
+            const estimatedViewport = Math.max(220, Math.min(window.innerHeight * 0.48, 430));
+            const viewportHeight = list.clientHeight || estimatedViewport;
+            const scrollTop = list.scrollTop || 0;
+            const firstVisible = Math.floor(scrollTop / rowStride);
+            const start = Math.max(0, firstVisible - overscan);
+            const end = Math.min(filtered.length, Math.ceil((scrollTop + viewportHeight) / rowStride) + overscan);
+
+            list.innerHTML = '';
+            if (start > 0) {
+                const topSpacer = document.createElement('div');
+                topSpacer.className = 'virtual-scroll-spacer';
+                topSpacer.setAttribute('aria-hidden', 'true');
+                topSpacer.style.height = `${start * rowStride}px`;
+                list.appendChild(topSpacer);
+            }
+
+            for (let index = start; index < end; index++) {
+                list.appendChild(createTrackRowElement(list, filtered[index], index, filtered, true));
+            }
+
+            const remaining = filtered.length - end;
+            if (remaining > 0) {
+                const bottomSpacer = document.createElement('div');
+                bottomSpacer.className = 'virtual-scroll-spacer';
+                bottomSpacer.setAttribute('aria-hidden', 'true');
+                bottomSpacer.style.height = `${remaining * rowStride}px`;
+                list.appendChild(bottomSpacer);
+            }
+        }
+
+        function createTrackRowElement(list, track, index, filtered, virtualMobile = false) {
+            const active = track.id === currentTrackId;
+            const el = document.createElement('div');
+            el.draggable = true;
+            el.dataset.trackId = track.id;
+            el.className = `hud-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer ${active ? 'active-track' : ''}${virtualMobile ? ' virtual-track-row' : ''}`;
+            el.onclick = () => selectTrack(track.id, true);
+            el.oncontextmenu = e => {
+                e.preventDefault(); contextTrackId = track.id;
+                document.getElementById('removeFromPlaylistContextBtn').classList.toggle('hidden', !currentPlaylistId);
+                const menu = document.getElementById('contextMenu'); menu.classList.remove('hidden');
+                menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - 225))}px`;
+                menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - 160))}px`;
+            };
+            el.addEventListener('dragstart', e => {
+                draggedTrackId = track.id;
+                el.classList.add('track-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                try { e.dataTransfer.setData('text/plain', track.id); } catch (err) {}
+            });
+            el.addEventListener('dragend', () => {
+                draggedTrackId = null;
+                el.classList.remove('track-dragging');
+                document.querySelectorAll('.track-drop-target').forEach(node => node.classList.remove('track-drop-target'));
+                if (virtualMobile && list._virtualTrackData && document.body.classList.contains('mobile-mode')) {
+                    renderVirtualTrackRows(list, list._virtualTrackData);
+                }
+            });
+            el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('track-drop-target'); });
+            el.addEventListener('dragleave', () => el.classList.remove('track-drop-target'));
+            el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('track-drop-target'); dropTrackBefore(track.id); });
+            const upDisabled = index === 0 ? 'disabled opacity-30' : '';
+            const downDisabled = index === filtered.length - 1 ? 'disabled opacity-30' : '';
+            el.innerHTML = `
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <span class="text-purple-200/35 text-xs select-none" title="Arraste para reorganizar">⠿</span>
+                    <img src="${escapeAttribute(track.cover || DEFAULT_ART)}" onerror="this.src='${DEFAULT_ART}'" alt="" class="w-11 h-11 rounded-xl object-cover border border-purple-300/20 shrink-0">
+                    <div class="min-w-0 flex-1"><p class="text-sm font-semibold ${active ? 'text-purple-200' : 'text-white'} truncate">${escapeHtml(track.title)}</p><span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/20">${escapeHtml(track.platform)}</span></div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <div class="track-reorder-controls flex flex-col gap-0.5"><button type="button" ${upDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', -1)" title="Mover para cima" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▲</button><button type="button" ${downDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', 1)" title="Mover para baixo" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▼</button></div>
+                    <button type="button" onclick="event.stopPropagation(); openEditModal('${escapeAttribute(track.id)}')" title="Editar Nome ou Capa" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">✎</button>
+                    <button type="button" onclick="event.stopPropagation(); openAssignTrackModal('${escapeAttribute(track.id)}')" title="Adicionar a uma playlist" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">▤</button>
+                    <button type="button" onclick="event.stopPropagation(); deleteTrack('${escapeAttribute(track.id)}')" title="Excluir Música" class="p-1.5 rounded-lg text-rose-300/65 hover:text-rose-200 hover:bg-rose-500/20">✕</button>
+                </div>`;
+            return el;
+        }
+
         function renderTrackRows(list, filtered) {
-            list.className = 'flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1';
             if (!filtered.length) {
+                list.className = 'flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1';
+                list._virtualTrackData = null;
+                list.innerHTML = '';
                 const empty = document.createElement('div');
                 empty.className = 'hud-card rounded-2xl p-5 text-center text-xs text-purple-200/60';
                 empty.textContent = currentPlaylistId ? 'Esta playlist ainda não tem músicas. Use “Adicionar faixa” ou importe uma playlist do YouTube.' : 'Nenhuma música encontrada com esse filtro.';
                 list.appendChild(empty);
                 return;
             }
-            filtered.forEach((track, index) => {
-                const active = track.id === currentTrackId;
-                const el = document.createElement('div');
-                el.draggable = true;
-                el.dataset.trackId = track.id;
-                el.className = `hud-card rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer ${active ? 'active-track' : ''}`;
-                el.onclick = () => selectTrack(track.id, true);
-                el.oncontextmenu = e => {
-                    e.preventDefault(); contextTrackId = track.id;
-                    document.getElementById('removeFromPlaylistContextBtn').classList.toggle('hidden', !currentPlaylistId);
-                    const menu = document.getElementById('contextMenu'); menu.classList.remove('hidden');
-                    menu.style.left = `${Math.max(8, Math.min(e.clientX, window.innerWidth - 225))}px`;
-                    menu.style.top = `${Math.max(8, Math.min(e.clientY, window.innerHeight - 160))}px`;
-                };
-                el.addEventListener('dragstart', e => { draggedTrackId = track.id; el.classList.add('track-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', track.id); } catch (err) {} });
-                el.addEventListener('dragend', () => { draggedTrackId = null; el.classList.remove('track-dragging'); document.querySelectorAll('.track-drop-target').forEach(node => node.classList.remove('track-drop-target')); });
-                el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; el.classList.add('track-drop-target'); });
-                el.addEventListener('dragleave', () => el.classList.remove('track-drop-target'));
-                el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('track-drop-target'); dropTrackBefore(track.id); });
-                const upDisabled = index === 0 ? 'disabled opacity-30' : '';
-                const downDisabled = index === filtered.length - 1 ? 'disabled opacity-30' : '';
-                el.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                        <span class="text-purple-200/35 text-xs select-none" title="Arraste para reorganizar">⠿</span>
-                        <img src="${escapeAttribute(track.cover || DEFAULT_ART)}" onerror="this.src='${DEFAULT_ART}'" alt="" class="w-11 h-11 rounded-xl object-cover border border-purple-300/20 shrink-0">
-                        <div class="min-w-0 flex-1"><p class="text-sm font-semibold ${active ? 'text-purple-200' : 'text-white'} truncate">${escapeHtml(track.title)}</p><span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-400/20">${escapeHtml(track.platform)}</span></div>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <div class="track-reorder-controls flex flex-col gap-0.5"><button type="button" ${upDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', -1)" title="Mover para cima" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▲</button><button type="button" ${downDisabled} onclick="event.stopPropagation(); moveTrackInCurrentView('${escapeAttribute(track.id)}', 1)" title="Mover para baixo" class="px-1 rounded text-[10px] text-purple-100/75 hover:bg-white/10">▼</button></div>
-                        <button type="button" onclick="event.stopPropagation(); openEditModal('${escapeAttribute(track.id)}')" title="Editar Nome ou Capa" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">✎</button>
-                        <button type="button" onclick="event.stopPropagation(); openAssignTrackModal('${escapeAttribute(track.id)}')" title="Adicionar a uma playlist" class="p-1.5 rounded-lg text-purple-300/65 hover:text-white hover:bg-purple-500/20">▤</button>
-                        <button type="button" onclick="event.stopPropagation(); deleteTrack('${escapeAttribute(track.id)}')" title="Excluir Música" class="p-1.5 rounded-lg text-rose-300/65 hover:text-rose-200 hover:bg-rose-500/20">✕</button>
-                    </div>`;
-                list.appendChild(el);
-            });
+
+            if (document.body.classList.contains('mobile-mode')) {
+                list.className = 'max-h-[520px] overflow-y-auto pr-1';
+                list._virtualTrackData = filtered;
+                if (!list._virtualScrollHandler) {
+                    list._virtualScrollHandler = () => {
+                        if (!document.body.classList.contains('mobile-mode') || !list._virtualTrackData || draggedTrackId || list._virtualScrollPending) return;
+                        list._virtualScrollPending = true;
+                        window.requestAnimationFrame(() => {
+                            list._virtualScrollPending = false;
+                            if (!document.body.classList.contains('mobile-mode') || !list._virtualTrackData || draggedTrackId) return;
+                            renderVirtualTrackRows(list, list._virtualTrackData);
+                        });
+                    };
+                    list.addEventListener('scroll', list._virtualScrollHandler, { passive: true });
+                }
+                renderVirtualTrackRows(list, filtered);
+                return;
+            }
+
+            list.className = 'flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1';
+            list._virtualTrackData = null;
+            list.innerHTML = '';
+            filtered.forEach((track, index) => list.appendChild(createTrackRowElement(list, track, index, filtered, false)));
         }
 
         function openEditModal(id) {
@@ -4004,6 +4083,7 @@
                 syncAudioVolume();
             }
             try { localStorage.setItem('liroumusic_device_mode', normalized); } catch (err) {}
+            if (lirouStateReady && typeof renderLibrary === 'function') renderLibrary();
         }
 
         function toggleMobileUtilityMenu(forceState) {
@@ -4060,6 +4140,7 @@
             updateVolumeLockUI();
             await initDB();
             loadState();
+            lirouStateReady = true;
             migrateSavedDefaultCovers();
             updateShuffleUI();
             updateRepeatUI();
@@ -4067,18 +4148,19 @@
             renderLibrary();
             if (tracks.length > 0) selectTrack(tracks[0].id, false);
         });
-          // Registrar Service Worker
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then((reg) => {
-        console.log('Service Worker registrado com sucesso:', reg.scope);
-      })
-      .catch((err) => {
-        console.log('Falha ao registrar Service Worker:', err);
-      });
-  });
-}
+
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then((reg) => {
+                        console.log('Service Worker registrado com sucesso:', reg.scope);
+                    })
+                    .catch((err) => {
+                        console.log('Falha ao registrar Service Worker:', err);
+                    });
+            });
+        }
     </script>
 </body>
 </html>
